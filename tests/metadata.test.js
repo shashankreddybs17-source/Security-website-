@@ -98,6 +98,26 @@ test('structured data describes the business and only the matching page type', (
   assert.ok(serviceSchema.some((item) => item['@type'] === 'Service'));
 });
 
+test('FAQ and service metadata use the same icon as the document head', () => {
+  const origin = 'https://htpsecurity.in';
+  const html = readFileSync('index.html', 'utf8');
+  const getIcon = ({ tags }) => tags.find((tag) => tag.attrs.rel === 'icon').attrs;
+  const plugin = seoBuildPlugin(origin);
+  const icon = getIcon(plugin.transformIndexHtml(html, {}));
+  assert.equal(icon.href, `${origin}/favicon-v2.png`);
+  assert.equal(icon.type, 'image/png');
+  assert.equal(icon.sizes, '192x192');
+  assert.equal(getIcon(plugin.transformIndexHtml(html, { server: {} })).href, '/favicon-v2.png');
+  assert.doesNotMatch(html, /rel="(?:shortcut )?icon"/);
+  const initialSchema = JSON.parse(html.match(/id="structured-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(initialSchema.logo, icon.href);
+  const routes = [['/faqs', ''], ...allServices.map(({ id }) => ['/services', `?service=${id}`])];
+  for (const [path, search] of routes) {
+    assert.equal(pageMetadata(path, search, origin).image, icon.href);
+    assert.equal(structuredData(path, search, origin)[0].logo, icon.href);
+  }
+});
+
 test('immutable cache policy applies only to hashed JS/CSS, while HTML revalidates', () => {
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
   const immutable = config.headers.find((rule) =>

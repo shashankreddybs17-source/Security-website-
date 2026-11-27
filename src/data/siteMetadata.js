@@ -3,6 +3,7 @@ import { blogPosts } from './blogPosts.js';
 
 export const defaultSiteOrigin = 'https://htpsecurity.in';
 export const siteName = 'Hi-Tech Protection Security';
+export const siteIconPath = '/favicon-v2.png';
 export const googleBusinessProfileUrl = 'https://share.google/CYe4cRN5MOV9GqVqz';
 export const defaultDescription =
   'Professional security services in Bengaluru for businesses, institutions and residential communities.';
@@ -153,7 +154,7 @@ export function pageMetadata(pathname, search = '', origin = defaultSiteOrigin) 
     title: label || siteName,
     description,
     canonical: new URL(canonicalPath, siteOrigin(origin)).href,
-    image: new URL('/assets/hitech/hi-tech-certified-logo.webp', siteOrigin(origin)).href,
+    image: new URL(siteIconPath, siteOrigin(origin)).href,
   };
 }
 
@@ -179,7 +180,7 @@ export function structuredData(pathname, search = '', origin = defaultSiteOrigin
     name: business.name,
     url: originUrl,
     sameAs: [googleBusinessProfileUrl],
-    logo: new URL('/assets/hitech/hi-tech-certified-logo.webp', originUrl).href,
+    logo: metadata.image,
     image: metadata.image,
     description: defaultDescription,
     email: business.email,

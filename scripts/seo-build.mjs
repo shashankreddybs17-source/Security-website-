@@ -2,6 +2,7 @@ import {
   defaultSiteOrigin,
   pageMetadata,
   siteOrigin,
+  siteIconPath,
   sitemapUrls,
   siteName,
   llmsText,
@@ -45,11 +46,21 @@ export function seoBuildPlugin(originValue = defaultSiteOrigin) {
         response.end(request.method === 'HEAD' ? undefined : file.source);
       });
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { server }) {
       const meta = pageMetadata('/', '', origin);
       return {
         html,
         tags: [
+          {
+            tag: 'link',
+            attrs: {
+              rel: 'icon',
+              type: 'image/png',
+              sizes: '192x192',
+              href: server ? siteIconPath : meta.image,
+            },
+            injectTo: 'head',
+          },
           { tag: 'link', attrs: { rel: 'canonical', href: meta.canonical }, injectTo: 'head' },
           ...Object.entries({
             title: meta.title,
