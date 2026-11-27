@@ -87,8 +87,15 @@ test('build emits unique sitemap URLs and crawl rules using the configured origi
 });
 
 test('structured data describes the business and only the matching page type', () => {
-  const faqSchema = structuredData('/faqs', '', 'https://example.com');
-  assert.ok(faqSchema.some((item) => item['@type'] === 'ProfessionalService'));
+  const [business, website] = structuredData('/');
+  assert.equal(business['@type'], 'LocalBusiness');
+  assert.equal(business['@id'], 'https://htpsecurity.in/#localbusiness');
+  assert.equal(business.url, 'https://htpsecurity.in/');
+  assert.equal(business.telephone, '+917259537223');
+  assert.equal(business.areaServed.name, 'Bengaluru');
+  assert.equal(website.publisher['@id'], business['@id']);
+  const faqSchema = structuredData('/faqs');
+  assert.deepEqual(faqSchema[0], business);
   assert.ok(faqSchema.some((item) => item['@type'] === 'FAQPage'));
   const serviceSchema = structuredData(
     '/services',
@@ -103,13 +110,18 @@ test('FAQ and service metadata use the same icon as the document head', () => {
   const html = readFileSync('index.html', 'utf8');
   const getIcon = ({ tags }) => tags.find((tag) => tag.attrs.rel === 'icon').attrs;
   const plugin = seoBuildPlugin(origin);
-  const icon = getIcon(plugin.transformIndexHtml(html, {}));
+  const transformed = plugin.transformIndexHtml(html, {});
+  const icon = getIcon(transformed);
   assert.equal(icon.href, `${origin}/favicon-v2.png`);
   assert.equal(icon.type, 'image/png');
   assert.equal(icon.sizes, '192x192');
   assert.equal(getIcon(plugin.transformIndexHtml(html, { server: {} })).href, '/favicon-v2.png');
   assert.doesNotMatch(html, /rel="(?:shortcut )?icon"/);
-  const initialSchema = JSON.parse(html.match(/id="structured-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.doesNotMatch(html, /application\/ld\+json/);
+  const initialSchema = JSON.parse(
+    transformed.tags.find((tag) => tag.attrs.id === 'structured-data').children,
+  );
+  assert.deepEqual(initialSchema, structuredData('/')[0]);
   assert.equal(initialSchema.logo, icon.href);
   const routes = [['/faqs', ''], ...allServices.map(({ id }) => ['/services', `?service=${id}`])];
   for (const [path, search] of routes) {

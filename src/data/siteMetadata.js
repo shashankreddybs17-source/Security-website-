@@ -10,10 +10,12 @@ export const defaultDescription =
 
 const business = {
   name: siteName,
+  description:
+    'Hi-Tech Protection Security provides professional security services for hotels, banks, corporate offices, industries, commercial buildings and residential communities in Bengaluru.',
   email: 'hitechprotectionsecurity@gmail.com',
   telephone: '+91 72595 37223',
   address: {
-    streetAddress: 'No. 28, Shop No. 2, 3rd Cross, Vinayaka Nagar, JP Nagar 5th Phase',
+    streetAddress: 'No. 28, Shop No. 2, 3rd Cross, Vinayaka Nagar, 5th Phase, J. P. Nagar',
     addressLocality: 'Bengaluru',
     addressRegion: 'Karnataka',
     postalCode: '560078',
@@ -167,34 +169,41 @@ export function sitemapUrls(origin = defaultSiteOrigin) {
   return paths.map((path) => new URL(path, siteOrigin(origin)).href);
 }
 
+export function localBusinessStructuredData(origin = defaultSiteOrigin) {
+  const originUrl = siteOrigin(origin);
+  const logo = new URL(siteIconPath, originUrl).href;
+  const telephone = business.telephone.replaceAll(' ', '');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${originUrl}/#localbusiness`,
+    name: business.name,
+    url: `${originUrl}/`,
+    sameAs: [googleBusinessProfileUrl],
+    logo,
+    image: logo,
+    description: business.description,
+    email: business.email,
+    telephone,
+    address: { '@type': 'PostalAddress', ...business.address },
+    geo: { '@type': 'GeoCoordinates', ...business.geo },
+    areaServed: { '@type': 'City', name: 'Bengaluru' },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone,
+      contactType: 'customer service',
+    },
+    knowsAbout: allServices.map((service) => service.title),
+  };
+}
+
 export function structuredData(pathname, search = '', origin = defaultSiteOrigin) {
   const originUrl = siteOrigin(origin);
   let path = pathname.replace(/\/$/, '') || '/';
   if (path === '/faq') path = '/faqs';
   if (path === '/contact') path = '/contact-us';
   const metadata = pageMetadata(path, search, originUrl);
-  const organization = {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': `${originUrl}/#organization`,
-    name: business.name,
-    url: originUrl,
-    sameAs: [googleBusinessProfileUrl],
-    logo: metadata.image,
-    image: metadata.image,
-    description: defaultDescription,
-    email: business.email,
-    telephone: business.telephone,
-    address: { '@type': 'PostalAddress', ...business.address },
-    geo: { '@type': 'GeoCoordinates', ...business.geo },
-    areaServed: { '@type': 'City', name: 'Bengaluru' },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: business.telephone,
-      contactType: 'customer service',
-    },
-    knowsAbout: allServices.map((service) => service.title),
-  };
+  const organization = localBusinessStructuredData(originUrl);
   const page = {
     '@context': 'https://schema.org',
     '@type': path === '/' ? 'WebSite' : 'WebPage',

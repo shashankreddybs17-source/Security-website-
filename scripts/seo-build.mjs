@@ -6,6 +6,7 @@ import {
   sitemapUrls,
   siteName,
   llmsText,
+  localBusinessStructuredData,
 } from '../src/data/siteMetadata.js';
 
 const escape = (value) =>
@@ -16,6 +17,10 @@ const escape = (value) =>
 
 export function seoBuildPlugin(originValue = defaultSiteOrigin) {
   const origin = siteOrigin(originValue);
+  const localBusinessJson = JSON.stringify(localBusinessStructuredData(origin)).replaceAll(
+    '<',
+    '\\u003c',
+  );
   const discoveryFiles = {
     '/robots.txt': {
       type: 'text/plain; charset=utf-8',
@@ -51,6 +56,12 @@ export function seoBuildPlugin(originValue = defaultSiteOrigin) {
       return {
         html,
         tags: [
+          {
+            tag: 'script',
+            attrs: { id: 'structured-data', type: 'application/ld+json' },
+            children: localBusinessJson,
+            injectTo: 'head',
+          },
           {
             tag: 'link',
             attrs: {
