@@ -12,5 +12,6 @@ export function activeNavigationPath(pathname) {
   if (path === '/contact') return '/contact-us';
   if (path === '/faq') return '/faqs';
   if (path.startsWith('/blog/')) return '/blog';
+  if (path.startsWith('/services/')) return '/services';
   return navigationLinks.find((link) => link.href === path)?.href || '/';
 }

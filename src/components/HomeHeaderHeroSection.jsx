@@ -1,4 +1,5 @@
 import ResponsiveImage from './ResponsiveImage';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Phone } from 'lucide-react';
 import styles from './HomeHeaderHeroSection.module.css';
 import heroAvif from '../data/heroAvif.json';
@@ -48,9 +49,9 @@ export default function HomeHeaderHeroSection() {
               <Phone size={19} aria-hidden="true" />
               +91 72595 37223
             </a>
-            <a className={styles.button} href="/contact-us">
+            <Link className={styles.button} to="/contact-us">
               Discuss your security <ArrowUpRight size={20} aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

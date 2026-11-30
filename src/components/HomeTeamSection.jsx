@@ -1,5 +1,6 @@
 import ResponsiveImage from './ResponsiveImage';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, ArrowUpRight, ArrowLeft, ArrowRight } from 'lucide-react';
 import styles from './HomeTeamSection.module.css';
 import { supervisors } from '../data/supervisors';
@@ -143,9 +144,9 @@ export default function HomeTeamSection() {
                       of each assignment.
                     </p>
                   </div>
-                  <a className={`team-intro-link ${styles.teamLink}`} href="/about-us">
+                  <Link className={`team-intro-link ${styles.teamLink}`} to="/about-us">
                     Get to know our team <ArrowUpRight size={18} aria-hidden="true" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

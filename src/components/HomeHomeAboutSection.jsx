@@ -1,5 +1,6 @@
 import ResponsiveImage from './ResponsiveImage';
 import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function HomeHomeAboutSection() {
   return (
@@ -139,7 +140,11 @@ export default function HomeHomeAboutSection() {
                   }}
                   className="section-button-wrap"
                 >
-                  <a data-reveal="" href="/about-us" className="secondary-button site-inline-block">
+                  <Link
+                    data-reveal=""
+                    to="/about-us"
+                    className="secondary-button site-inline-block"
+                  >
                     <div className="button-block">
                       <div className="button-text-block secondary">
                         <div className="button-text">{'About Us'}</div>
@@ -189,7 +194,7 @@ export default function HomeHomeAboutSection() {
                         </div>
                       </div>
                     </div>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

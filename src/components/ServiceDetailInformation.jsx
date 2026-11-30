@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { serviceDetails } from '../data/serviceDetails';
 import styles from './ServiceDetailInformation.module.css';
 
@@ -48,14 +49,14 @@ export default function ServiceDetailInformation({ service }) {
             <strong>To agree before the assignment</strong>
             {detail.confirmation}
           </p>
-          <a
-            href="/contact-us"
+          <Link
+            to="/contact-us"
             className={styles.enquiry}
             aria-label={`Enquire about ${service.title}`}
           >
             Make an Enquiry
             <ArrowUpRight size={20} aria-hidden="true" />
-          </a>
+          </Link>
         </InformationRow>
       </div>
     </section>

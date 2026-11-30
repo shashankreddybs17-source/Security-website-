@@ -1,4 +1,5 @@
 import ResponsiveImage from '../components/ResponsiveImage';
+import { Link } from 'react-router-dom';
 import AboutFooterSection from '../components/AboutFooterSection';
 import BlogListing from '../components/BlogListing';
 import { blogPosts } from '../data/blogPosts';
@@ -13,7 +14,7 @@ export default function Blog({ slug }) {
         <section className={styles.banner}>
           <div className="container-default site-container">
             <p className={styles.breadcrumb}>
-              <a href="/">Home</a> / <a href="/blog">Blog</a>
+              <Link to="/">Home</Link> / <Link to="/blog">Blog</Link>
             </p>
             <h1>{post.title}</h1>
             <p>Draft — Demo Content</p>
@@ -31,12 +32,12 @@ export default function Blog({ slug }) {
             <p key={paragraph}>{paragraph}</p>
           ))}
           <div className={styles.actions}>
-            <a className="secondary-button site-inline-block" href="/blog">
+            <Link className="secondary-button site-inline-block" to="/blog">
               All articles
-            </a>
-            <a className="secondary-button site-inline-block" href="/contact-us">
+            </Link>
+            <Link className="secondary-button site-inline-block" to="/contact-us">
               Discuss your requirements
-            </a>
+            </Link>
           </div>
         </article>
       </main>

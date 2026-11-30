@@ -1,5 +1,6 @@
 import ResponsiveImage from './ResponsiveImage';
 import { Fragment } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './AboutHeroSection.module.css';
 
 export default function AboutHeroSection({
@@ -37,9 +38,9 @@ export default function AboutHeroSection({
                   }}
                   className="hero-subtitle-wrap"
                 >
-                  <a href="/" className="hero-subtitle-link">
+                  <Link to="/" className="hero-subtitle-link">
                     {'Home'}
-                  </a>
+                  </Link>
                   <div className="hero-subtitle-text">{'/'}</div>
                   <div className="hero-subtitle-text">{title}</div>
                 </div>

@@ -1,5 +1,6 @@
 import BrandLogo from './BrandLogo';
 import { PhoneCall, Mail, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { googleBusinessProfileUrl } from '../data/siteMetadata';
 import styles from './SiteFooter.module.css';
 
@@ -18,9 +19,9 @@ export default function SiteFooter() {
     <footer className={styles.footer} aria-label="Site footer">
       <div className={`${styles.container} ${styles.main}`}>
         <div className={styles.brand}>
-          <a href="/" aria-label="Hi-Tech Protection Security home" className={styles.logoLink}>
+          <Link to="/" aria-label="Hi-Tech Protection Security home" className={styles.logoLink}>
             <BrandLogo loading="lazy" sizes="216px" className={styles.logo} />
-          </a>
+          </Link>
           <p>Security You Can Trust. Protection You Can Rely On.</p>
         </div>
         <nav className={styles.quickLinks} aria-label="Footer quick links">
@@ -28,7 +29,7 @@ export default function SiteFooter() {
           <ul>
             {quickLinks.map(({ label, href }) => (
               <li key={href}>
-                <a href={href}>{label}</a>
+                <Link to={href}>{label}</Link>
               </li>
             ))}
           </ul>

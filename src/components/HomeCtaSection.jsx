@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ResponsiveImage from './ResponsiveImage';
 import styles from './HomeCtaSection.module.css';
 
@@ -30,12 +31,12 @@ export default function HomeCtaSection() {
             </div>
             <div className="cta-button-block">
               <div className="cta-button-wrap">
-                <a href="/contact-us" className={styles.quote}>
+                <Link to="/contact-us" className={styles.quote}>
                   Request a Quote
                   <span>
                     <ArrowRight size={20} aria-hidden="true" />
                   </span>
-                </a>
+                </Link>
               </div>
             </div>
           </div>

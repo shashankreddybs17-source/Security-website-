@@ -1,5 +1,6 @@
 import ResponsiveImage from './ResponsiveImage';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { blogPosts } from '../data/blogPosts';
 import SiteFooter from './SiteFooter';
@@ -38,8 +39,8 @@ export function BlogFeaturedArticle({
   if (!post) return null;
   return (
     <article className={styles.featured} aria-labelledby={headingId}>
-      <a
-        href={articleUrl(post)}
+      <Link
+        to={articleUrl(post)}
         className={styles.featuredPhoto}
         aria-label={`Featured article: read ${post.title}`}
       >
@@ -54,19 +55,19 @@ export function BlogFeaturedArticle({
           <span aria-hidden="true" />
           FEATURED ARTICLE
         </span>
-      </a>
+      </Link>
       <div className={styles.featuredContent}>
         <p className={styles.category}>{categoryFor(post)}</p>
         <Heading id={headingId} className={styles.featuredTitle}>
-          <a href={articleUrl(post)}>{post.title}</a>
+          <Link to={articleUrl(post)}>{post.title}</Link>
         </Heading>
         <p className={styles.excerpt}>{post.paragraphs[0]}</p>
         <div className={styles.featuredFooter}>
           <Byline post={post} />
-          <a href={articleUrl(post)} className={styles.readButton}>
+          <Link to={articleUrl(post)} className={styles.readButton}>
             Read article
             <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </article>
@@ -76,8 +77,8 @@ export function BlogFeaturedArticle({
 export function BlogArticleCard({ post }) {
   return (
     <article className={styles.card}>
-      <a
-        href={articleUrl(post)}
+      <Link
+        to={articleUrl(post)}
         className={styles.cardPhoto}
         aria-label={`${categoryFor(post)}: read ${post.title}`}
       >
@@ -90,17 +91,21 @@ export function BlogArticleCard({ post }) {
           decoding="async"
         />
         <span className={styles.cardBadge}>{categoryFor(post)}</span>
-      </a>
+      </Link>
       <div className={styles.cardContent}>
         <h3>
-          <a href={articleUrl(post)}>{post.title}</a>
+          <Link to={articleUrl(post)}>{post.title}</Link>
         </h3>
         <p className={styles.cardExcerpt}>{post.paragraphs[0]}</p>
         <div className={styles.cardFooter}>
           <Byline post={post} />
-          <a href={articleUrl(post)} className={styles.cardArrow} aria-label={`Read ${post.title}`}>
+          <Link
+            to={articleUrl(post)}
+            className={styles.cardArrow}
+            aria-label={`Read ${post.title}`}
+          >
             <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </article>

@@ -48,16 +48,20 @@ test('development discovery endpoints bypass HTML fallback and preserve unrelate
   assert.ok(passed);
 });
 
-test('service metadata and canonicals preserve every existing service query URL', () => {
+test('service metadata and canonicals use canonical service slug URLs', () => {
   for (const service of allServices) {
     const meta = pageMetadata(
-      '/services',
-      `?service=${service.id}&tracking=ignored`,
+      `/services/${service.id}`,
+      '?tracking=ignored',
       'https://example.com',
     );
     assert.notEqual(meta.title, `${service.title} | Hi-Tech Protection Security`);
     assert.notEqual(meta.description, service.text);
-    assert.equal(meta.canonical, `https://example.com/services?service=${service.id}`);
+    assert.equal(meta.canonical, `https://example.com/services/${service.id}`);
+    assert.equal(
+      pageMetadata('/services', `?service=${service.id}`, 'https://example.com').canonical,
+      `https://example.com/services/${service.id}`,
+    );
   }
   assert.equal(pageMetadata('/faq/').canonical, pageMetadata('/faqs').canonical);
   assert.equal(pageMetadata('/contact').canonical, pageMetadata('/contact-us').canonical);
@@ -81,7 +85,7 @@ test('build emits unique sitemap URLs and crawl rules using the configured origi
   );
   const xml = files.find((file) => file.fileName === 'sitemap.xml').source;
   assert.equal((xml.match(/<url>/g) || []).length, 20);
-  assert.ok(xml.includes('service=gunman-services'));
+  assert.ok(xml.includes('/services/gunman-services'));
   assert.match(files.find((file) => file.fileName === 'llms.txt').source, /https:\/\/example.com/);
   assert.match(llmsText(origin), /Business details/);
 });
@@ -97,11 +101,7 @@ test('structured data describes the business and only the matching page type', (
   const faqSchema = structuredData('/faqs');
   assert.deepEqual(faqSchema[0], business);
   assert.ok(faqSchema.some((item) => item['@type'] === 'FAQPage'));
-  const serviceSchema = structuredData(
-    '/services',
-    '?service=hotel-security',
-    'https://example.com',
-  );
+  const serviceSchema = structuredData('/services/hotel-security', '', 'https://example.com');
   assert.ok(serviceSchema.some((item) => item['@type'] === 'Service'));
 });
 
@@ -123,7 +123,7 @@ test('FAQ and service metadata use the same icon as the document head', () => {
   );
   assert.deepEqual(initialSchema, structuredData('/')[0]);
   assert.equal(initialSchema.logo, icon.href);
-  const routes = [['/faqs', ''], ...allServices.map(({ id }) => ['/services', `?service=${id}`])];
+  const routes = [['/faqs', ''], ...allServices.map(({ id }) => [`/services/${id}`, ''])];
   for (const [path, search] of routes) {
     assert.equal(pageMetadata(path, search, origin).image, icon.href);
     assert.equal(structuredData(path, search, origin)[0].logo, icon.href);

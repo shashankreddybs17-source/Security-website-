@@ -1,6 +1,7 @@
 import ResponsiveImage from './ResponsiveImage';
 import { approvedTeamPhoto } from '../data/approvedPhotos';
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, ShieldCheck, UserCheck, ClipboardCheck, Handshake } from 'lucide-react';
 import { allServices } from '../data/services';
 import styles from './HomeEnhancements.module.css';
@@ -105,12 +106,12 @@ function Section({ children, className, id, labelledBy }) {
 function Label({ children }) {
   return <p className={styles.label}>{children}</p>;
 }
-function LinkButton({ children, href, light = false }) {
+function LinkButton({ children, to, light = false }) {
   return (
-    <a className={`${styles.button} ${light ? styles.outlineButton : ''}`} href={href}>
+    <Link className={`${styles.button} ${light ? styles.outlineButton : ''}`} to={to}>
       {children}
       <ArrowUpRight size={19} aria-hidden="true" />
-    </a>
+    </Link>
   );
 }
 
@@ -135,9 +136,9 @@ export function HomeServicesShowcase() {
         </div>
         <div className={styles.serviceGrid}>
           {services.map((service, index) => (
-            <a
+            <Link
               className={styles.serviceCard}
-              href={`/services?service=${service.id}`}
+              to={`/services/${service.id}`}
               key={service.title}
               data-reveal
               aria-label={`Explore ${service.title.toLowerCase()} security coverage`}
@@ -171,11 +172,11 @@ export function HomeServicesShowcase() {
                   </span>
                 </span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
         <div className={styles.servicesAction}>
-          <LinkButton href="/services">More Services</LinkButton>
+          <LinkButton to="/services">More Services</LinkButton>
         </div>
       </div>
     </Section>
@@ -215,7 +216,7 @@ export function HomeWhoWeAre() {
               </p>
             </div>
             <div className={styles.whoAction}>
-              <LinkButton href="/about-us">Get to know Hi-Tech</LinkButton>
+              <LinkButton to="/about-us">Get to know Hi-Tech</LinkButton>
             </div>
           </div>
           <figure className={styles.whoMedia}>
@@ -293,7 +294,7 @@ export function HomeWhyChooseUs() {
             <br />
             <strong>Let’s discuss the protection you need.</strong>
           </p>
-          <LinkButton href="/contact-us">Get in touch</LinkButton>
+          <LinkButton to="/contact-us">Get in touch</LinkButton>
         </div>
       </div>
     </Section>

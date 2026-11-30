@@ -1,6 +1,7 @@
 import ResponsiveImage from './ResponsiveImage';
 import { approvedTeamPhoto } from '../data/approvedPhotos';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { existingServices } from '../data/services';
 import styles from './HomeSecuritySolutions.module.css';
@@ -10,15 +11,19 @@ export default function HomeSecuritySolutions({
   services = existingServices,
   allowServiceLinks = false,
 }) {
+  const { slug } = useParams();
   const [active, setActive] = useState(() => {
-    const requested = allowServiceLinks
-      ? services.findIndex(
-          (service) => service.id === new URLSearchParams(window.location.search).get('service'),
-        )
-      : -1;
+    const requested = allowServiceLinks ? services.findIndex((service) => service.id === slug) : -1;
     return requested >= 0 ? requested : 0;
   });
   const tabs = useRef([]);
+
+  useEffect(() => {
+    if (!allowServiceLinks) return;
+    const requested = services.findIndex((service) => service.id === slug);
+    setActive(requested >= 0 ? requested : 0);
+  }, [allowServiceLinks, services, slug]);
+
   const select = (index) => {
     setActive(index);
   };
@@ -85,8 +90,8 @@ export default function HomeSecuritySolutions({
                     <div
                       className={`${styles.imageFrame} ${service.fillImage ? styles.filledImageFrame : ''}`}
                     >
-                      <a
-                        href="/contact-us"
+                      <Link
+                        to="/contact-us"
                         aria-label={`Enquire about ${service.title.toLowerCase()}`}
                       >
                         {service.image || service.photo ? (
@@ -115,19 +120,19 @@ export default function HomeSecuritySolutions({
                             <small>Service image coming soon</small>
                           </div>
                         )}
-                      </a>
+                      </Link>
                     </div>
                     <div className={styles.details}>
-                      <a href="/contact-us" className={styles.titleLink}>
+                      <Link to="/contact-us" className={styles.titleLink}>
                         <h4 className="services-title">{service.title}</h4>
-                      </a>
+                      </Link>
                       <p>{service.text}</p>
-                      <a href="/contact-us" className={styles.explore}>
+                      <Link to="/contact-us" className={styles.explore}>
                         Explore Now
                         <span>
                           <ArrowRight size={20} aria-hidden="true" />
                         </span>
-                      </a>
+                      </Link>
                     </div>
                   </article>
                 ))}

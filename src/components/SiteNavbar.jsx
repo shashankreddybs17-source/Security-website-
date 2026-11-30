@@ -1,45 +1,33 @@
-import BrandLogo from './BrandLogo';
 import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import { activeNavigationPath, navigationLinks } from '../lib/navigation';
 import { allServices } from '../data/services';
-import {
-  isServicesPage,
-  selectedService,
-  navigateService,
-  serviceSelectionEvent,
-} from '../lib/serviceNavigation';
-import styles from './SiteNavbar.module.css';
 import { lockPageScroll } from '../lib/pageNavigation';
+import styles from './SiteNavbar.module.css';
 
 export default function SiteNavbar() {
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
-  const [activeService, setActiveService] = useState(() =>
-    isServicesPage() ? selectedService({ fallback: false })?.id : null,
-  );
   const hoverTimer = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const header = useRef(null);
   const menu = useRef(null);
   const toggle = useRef(null);
-  const activePath = activeNavigationPath(window.location.pathname);
+  const activePath = activeNavigationPath(pathname);
+  const activeService = pathname.match(/^\/services\/([^/]+)$/)?.[1] || null;
+  const isHome = pathname === '/';
   const close = () => {
     setOpen(false);
     setServicesOpen(false);
   };
 
   useEffect(() => {
-    const update = () =>
-      setActiveService(isServicesPage() ? selectedService({ fallback: false })?.id : null);
-    window.addEventListener('popstate', update);
-    window.addEventListener(serviceSelectionEvent, update);
-    return () => {
-      clearTimeout(hoverTimer.current);
-      window.removeEventListener('popstate', update);
-      window.removeEventListener(serviceSelectionEvent, update);
-    };
-  }, []);
+    close();
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!servicesOpen) return;
@@ -153,14 +141,14 @@ export default function SiteNavbar() {
           }}
         >
           <div className={styles.servicesRow}>
-            <a
+            <Link
               className={mobile ? styles.mobileLink : styles.link}
-              href={link.href}
+              to={link.href}
               aria-current={activePath === link.href ? 'page' : undefined}
               onClick={close}
             >
               {link.label}
-            </a>
+            </Link>
             <button
               type="button"
               className={styles.servicesToggle}
@@ -181,58 +169,58 @@ export default function SiteNavbar() {
           >
             {allServices.map((service) => (
               <li key={service.id}>
-                <a
-                  href={`/services?service=${service.id}`}
+                <Link
+                  to={`/services/${service.id}`}
                   aria-current={activeService === service.id ? 'true' : undefined}
-                  onClick={(event) => {
-                    navigateService(event, service.id);
+                  onClick={() => {
                     clearTimeout(hoverTimer.current);
                     close();
                   }}
                 >
                   {service.title}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       ) : (
-        <a
+        <Link
           key={link.href}
           className={mobile ? styles.mobileLink : styles.link}
-          href={link.href}
+          to={link.href}
           aria-current={activePath === link.href ? 'page' : undefined}
           onClick={close}
         >
           {link.label}
           <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
+        </Link>
       ),
     );
+
   return (
     <>
       <div
-        className={`${styles.mobileSpacer} ${window.location.pathname === '/' ? styles.heroSpacer : ''}`}
+        className={`${styles.mobileSpacer} ${isHome ? styles.heroSpacer : ''}`}
         aria-hidden="true"
       />
       <header
         ref={header}
-        className={`${styles.header} ${window.location.pathname === '/' ? styles.overHero : ''} ${scrolled ? styles.scrolled : ''}`}
+        className={`${styles.header} ${isHome ? styles.overHero : ''} ${scrolled ? styles.scrolled : ''}`}
       >
         <div className={styles.inner}>
-          <a
-            href="/"
+          <Link
+            to="/"
             className={styles.brand}
             aria-label="Hi-Tech Protection Security home"
             onClick={close}
           >
             <BrandLogo loading="eager" sizes="180px" />
-          </a>
+          </Link>
           <nav className={styles.desktopNav} aria-label="Main navigation">
             {links(false)}
           </nav>
-          <a
-            href="/contact-us"
+          <Link
+            to="/contact-us"
             className={`${styles.quote} ${styles.desktopQuote}`}
             onClick={close}
           >
@@ -240,7 +228,7 @@ export default function SiteNavbar() {
             <span>
               <ArrowUpRight size={18} aria-hidden="true" />
             </span>
-          </a>
+          </Link>
           <button
             ref={toggle}
             className={styles.toggle}
@@ -263,12 +251,12 @@ export default function SiteNavbar() {
         >
           <div className={styles.mobileMenuBody}>
             <nav aria-label="Mobile navigation">{links(true)}</nav>
-            <a className={styles.quote} href="/contact-us" onClick={close}>
+            <Link className={styles.quote} to="/contact-us" onClick={close}>
               GET A QUOTE{' '}
               <span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </span>
-            </a>
+            </Link>
           </div>
         </div>
       </header>

@@ -23,9 +23,26 @@ compiled.paths = Module._nodeModulePaths(process.cwd());
 compiled._compile(output.outputFiles[0].text, 'service-detail-tests.cjs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
-const render = (search) => {
-  globalThis.window = { location: { pathname: '/services', search } };
-  return renderToStaticMarkup(React.createElement(compiled.exports.default));
+const { MemoryRouter, Route, Routes } = require('react-router-dom');
+const render = (pathname) => {
+  return renderToStaticMarkup(
+    React.createElement(
+      MemoryRouter,
+      { initialEntries: [pathname] },
+      React.createElement(
+        Routes,
+        null,
+        React.createElement(Route, {
+          path: '/services',
+          element: React.createElement(compiled.exports.default),
+        }),
+        React.createElement(Route, {
+          path: '/services/:slug',
+          element: React.createElement(compiled.exports.default),
+        }),
+      ),
+    ),
+  );
 };
 const headings = [
   'What This Service Covers',
@@ -42,7 +59,7 @@ test('all eleven services have complete, distinct editorial content', () => {
 });
 for (const service of allServices) {
   test(`${service.title}: correct hero, image, four information groups and enquiry link`, () => {
-    const html = render(`?service=${service.id}`);
+    const html = render(`/services/${service.id}`);
     const detail = serviceDetails[service.id];
     assert.ok(html.includes(`aria-label="${service.title} in detail"`));
     for (const heading of headings) assert.ok(html.includes(heading), heading);
@@ -69,9 +86,9 @@ for (const service of allServices) {
     );
   });
 }
-test('landing and invalid selection remain a grid without detail information', () => {
-  for (const search of ['', '?service=unknown']) {
-    const html = render(search);
+test('landing and invalid slugs remain a grid without detail information', () => {
+  for (const pathname of ['/services', '/services/unknown']) {
+    const html = render(pathname);
     assert.equal((html.match(/Explore Service/g) || []).length, 11);
     assert.ok(!html.includes('What This Service Covers'));
   }

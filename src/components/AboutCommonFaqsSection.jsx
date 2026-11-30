@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './AboutCommonFaqsSection.module.css';
 
 export default function AboutCommonFaqsSection({
@@ -56,9 +57,9 @@ export default function AboutCommonFaqsSection({
               </div>
               <div className="section-button-block">
                 <div data-reveal="" className="section-button-wrap">
-                  <a
+                  <Link
                     data-reveal=""
-                    href="/contact-us"
+                    to="/contact-us"
                     className="tertiary-button site-inline-block"
                   >
                     <div className="button-block">
@@ -110,7 +111,7 @@ export default function AboutCommonFaqsSection({
                         </div>
                       </div>
                     </div>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

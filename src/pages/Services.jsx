@@ -1,10 +1,11 @@
 import ResponsiveImage from '../components/ResponsiveImage';
 import { approvedTeamPhoto } from '../data/approvedPhotos';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
 import AboutFooterSection from '../components/AboutFooterSection';
 import HomeCtaSection from '../components/HomeCtaSection';
-import { selectedService, serviceSelectionEvent } from '../lib/serviceNavigation';
+import { allServices } from '../data/services';
 import ServicesLanding from '../components/ServicesLanding';
 import ServiceDetailInformation from '../components/ServiceDetailInformation';
 import styles from './Services.module.css';
@@ -79,24 +80,18 @@ const benefits = {
 };
 
 export default function Services() {
-  const [service, setService] = useState(() => selectedService({ fallback: false }));
+  const { slug } = useParams();
+  const service = allServices.find((item) => item.id === slug) || null;
   const heading = useRef(null);
+  const previousServiceId = useRef(service?.id);
+
   useEffect(() => {
-    const update = () => setService(selectedService({ fallback: false }));
-    const select = () => {
-      update();
-      requestAnimationFrame(() => {
-        heading.current?.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      });
-    };
-    window.addEventListener('popstate', update);
-    window.addEventListener(serviceSelectionEvent, select);
-    return () => {
-      window.removeEventListener('popstate', update);
-      window.removeEventListener(serviceSelectionEvent, select);
-    };
-  }, []);
+    if (previousServiceId.current === service?.id) return;
+    previousServiceId.current = service?.id;
+    const frame = requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [service?.id]);
+
   const image = service?.image || (service?.photo ? approvedTeamPhoto(service.photo) : null);
   return (
     <div className="page-wrapper">
@@ -105,7 +100,7 @@ export default function Services() {
           <section className={styles.section} aria-labelledby="service-heading">
             <div className="container-default site-container">
               <p className={styles.breadcrumb}>
-                <a href="/">Home</a>
+                <Link to="/">Home</Link>
                 <span aria-hidden="true">/</span>Services
               </p>
               <div key={service.id} className={styles.layout}>
@@ -125,12 +120,12 @@ export default function Services() {
                       </li>
                     ))}
                   </ul>
-                  <a href="/contact-us" className={styles.cta}>
+                  <Link to="/contact-us" className={styles.cta}>
                     Enquire About This Service
                     <span>
                       <ArrowUpRight size={22} aria-hidden="true" />
                     </span>
-                  </a>
+                  </Link>
                 </div>
                 <div className={styles.imageFrame}>
                   {image ? (

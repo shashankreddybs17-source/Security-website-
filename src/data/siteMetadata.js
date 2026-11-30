@@ -133,20 +133,23 @@ const serviceMetadata = {
   ],
 };
 
+function serviceForPath(pathname, search = '') {
+  const slug = pathname.match(/^\/services\/([^/]+)$/)?.[1];
+  const legacySlug = pathname === '/services' ? new URLSearchParams(search).get('service') : null;
+  return allServices.find((service) => service.id === (slug || legacySlug)) || null;
+}
+
 export function pageMetadata(pathname, search = '', origin = defaultSiteOrigin) {
   let path = pathname.replace(/\/$/, '') || '/';
   if (path === '/faq') path = '/faqs';
   if (path === '/contact') path = '/contact-us';
   let [label, description] = pages[path] || pages['/'];
   let canonicalPath = pages[path] ? path : '/';
-  const service =
-    path === '/services'
-      ? allServices.find((item) => item.id === new URLSearchParams(search).get('service'))
-      : null;
+  const service = serviceForPath(path, search);
   const post = blogPosts.find((item) => path === `/blog/${item.slug}`);
   if (service) {
     [label, description] = serviceMetadata[service.id] || [service.title, service.text];
-    canonicalPath = `/services?service=${service.id}`;
+    canonicalPath = `/services/${service.id}`;
   } else if (post) {
     label = `${post.title} | ${siteName}`;
     description = post.paragraphs[0];
@@ -163,7 +166,7 @@ export function pageMetadata(pathname, search = '', origin = defaultSiteOrigin) 
 export function sitemapUrls(origin = defaultSiteOrigin) {
   const paths = [
     ...Object.keys(pages),
-    ...allServices.map((service) => `/services?service=${service.id}`),
+    ...allServices.map((service) => `/services/${service.id}`),
     ...blogPosts.map((post) => `/blog/${post.slug}`),
   ];
   return paths.map((path) => new URL(path, siteOrigin(origin)).href);
@@ -215,10 +218,7 @@ export function structuredData(pathname, search = '', origin = defaultSiteOrigin
     publisher: { '@id': organization['@id'] },
   };
   const schema = [organization, page];
-  const service =
-    path === '/services'
-      ? allServices.find((item) => item.id === new URLSearchParams(search).get('service'))
-      : null;
+  const service = serviceForPath(path, search);
   const post = blogPosts.find((item) => path === `/blog/${item.slug}`);
   if (service) {
     schema.push({
@@ -260,10 +260,7 @@ export function structuredData(pathname, search = '', origin = defaultSiteOrigin
 export function llmsText(origin = defaultSiteOrigin) {
   const baseUrl = siteOrigin(origin);
   return `# ${siteName}\n\n> ${defaultDescription}\n\n## Business details\n\n- Location: Bengaluru, Karnataka, India\n- Address: ${business.address.streetAddress}, ${business.address.addressLocality} - ${business.address.postalCode}\n- Phone: ${business.telephone}\n- Email: ${business.email}\n\n## Services\n\n${allServices
-    .map(
-      (service) =>
-        `- [${service.title}](${baseUrl}/services?service=${service.id}): ${service.text}`,
-    )
+    .map((service) => `- [${service.title}](${baseUrl}/services/${service.id}): ${service.text}`)
     .join(
       '\n',
     )}\n\n## Key pages\n\n- [About us](${baseUrl}/about-us)\n- [All services](${baseUrl}/services)\n- [Frequently asked questions](${baseUrl}/faqs)\n- [Contact](${baseUrl}/contact-us)\n- [Blog](${baseUrl}/blog)\n\n## Source and accuracy\n\nUse this website as the source for company details and service descriptions. For current availability, coverage and pricing, contact Hi-Tech Protection Security directly.\n`;

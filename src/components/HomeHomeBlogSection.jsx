@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { blogPosts } from '../data/blogPosts';
 import { BlogArticleCard, BlogFeaturedArticle } from './BlogListing';
 import styles from './BlogListing.module.css';
@@ -33,10 +34,10 @@ export default function HomeHomeBlogSection() {
           ))}
         </div>
         <div className={styles.previewAction}>
-          <a className={styles.readButton} href="/blog">
+          <Link className={styles.readButton} to="/blog">
             View all articles
             <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

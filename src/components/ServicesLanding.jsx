@@ -1,8 +1,8 @@
 import ResponsiveImage from './ResponsiveImage';
 import { approvedTeamPhoto } from '../data/approvedPhotos';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { allServices, serviceCardImageSizes } from '../data/services';
-import { navigateService } from '../lib/serviceNavigation';
 import styles from './ServicesLanding.module.css';
 
 export default function ServicesLanding({ headingRef }) {
@@ -22,11 +22,10 @@ export default function ServicesLanding({ headingRef }) {
             const image =
               service.image || (service.photo ? approvedTeamPhoto(service.photo) : null);
             return (
-              <a
+              <Link
                 key={service.id}
                 className={styles.card}
-                href={`/services?service=${service.id}`}
-                onClick={(event) => navigateService(event, service.id)}
+                to={`/services/${service.id}`}
                 aria-labelledby={`landing-${service.id}`}
               >
                 <div className={styles.imageFrame}>
@@ -56,7 +55,7 @@ export default function ServicesLanding({ headingRef }) {
                     <ArrowUpRight size={19} aria-hidden="true" />
                   </span>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>
