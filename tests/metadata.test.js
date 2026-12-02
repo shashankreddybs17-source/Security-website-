@@ -130,6 +130,14 @@ test('FAQ and service metadata use the same icon as the document head', () => {
   }
 });
 
+test('legacy favicon aliases use the current versioned icon', () => {
+  const current = readFileSync('public/favicon-v2.png');
+  assert.deepEqual(readFileSync('public/favicon.png'), current);
+  const ico = readFileSync('public/favicon.ico');
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0]);
+  assert.ok(ico.length > 1000);
+});
+
 test('immutable cache policy applies only to hashed JS/CSS, while HTML revalidates', () => {
   const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
   const immutable = config.headers.find((rule) =>
