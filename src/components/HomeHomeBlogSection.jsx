@@ -29,7 +29,7 @@ export default function HomeHomeBlogSection() {
           loading="lazy"
         />
         <div className={`${styles.grid} ${styles.previewGrid}`}>
-          {blogPosts.map((post) => (
+          {blogPosts.slice(1, 4).map((post) => (
             <BlogArticleCard post={post} key={post.slug} />
           ))}
         </div>

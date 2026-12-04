@@ -9,3 +9,6 @@ output/
 !.openai/hosting.json
 *.zip
 *.tar.gz
+
+# Generated bundle analysis
+BUNDLE-ANALYSIS.json

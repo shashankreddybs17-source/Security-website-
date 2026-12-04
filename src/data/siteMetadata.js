@@ -151,15 +151,15 @@ export function pageMetadata(pathname, search = '', origin = defaultSiteOrigin) 
     [label, description] = serviceMetadata[service.id] || [service.title, service.text];
     canonicalPath = `/services/${service.id}`;
   } else if (post) {
-    label = `${post.title} | ${siteName}`;
-    description = post.paragraphs[0];
+    label = post.metaTitle || `${post.title} | ${siteName}`;
+    description = post.metaDescription || post.paragraphs[0];
     canonicalPath = path;
   }
   return {
     title: label || siteName,
     description,
     canonical: new URL(canonicalPath, siteOrigin(origin)).href,
-    image: new URL(siteIconPath, siteOrigin(origin)).href,
+    image: new URL(post?.image || siteIconPath, siteOrigin(origin)).href,
   };
 }
 

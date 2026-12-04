@@ -175,7 +175,6 @@ export default function ContactEnquirySection() {
                 <select
                   id="enquiry-service"
                   name="service"
-                  defaultValue=""
                   required
                   value={formData.service}
                   onChange={handleInputChange}

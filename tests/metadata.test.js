@@ -8,6 +8,7 @@ import {
   structuredData,
 } from '../src/data/siteMetadata.js';
 import { allServices } from '../src/data/services.js';
+import { blogPosts } from '../src/data/blogPosts.js';
 import { seoBuildPlugin } from '../scripts/seo-build.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -75,7 +76,7 @@ test('service metadata and canonicals use canonical service slug URLs', () => {
 test('build emits unique sitemap URLs and crawl rules using the configured origin', () => {
   const origin = 'https://example.com';
   const urls = sitemapUrls(origin);
-  assert.equal(urls.length, 20);
+  assert.equal(urls.length, 6 + allServices.length + blogPosts.length);
   assert.equal(new Set(urls).size, urls.length);
   const files = [];
   seoBuildPlugin(origin).generateBundle.call({ emitFile: (file) => files.push(file) });
@@ -84,7 +85,7 @@ test('build emits unique sitemap URLs and crawl rules using the configured origi
     /Sitemap: https:\/\/example.com\/sitemap.xml/,
   );
   const xml = files.find((file) => file.fileName === 'sitemap.xml').source;
-  assert.equal((xml.match(/<url>/g) || []).length, 20);
+  assert.equal((xml.match(/<url>/g) || []).length, urls.length);
   assert.ok(xml.includes('/services/gunman-services'));
   assert.match(files.find((file) => file.fileName === 'llms.txt').source, /https:\/\/example.com/);
   assert.match(llmsText(origin), /Business details/);

@@ -6,14 +6,17 @@ import { blogPosts } from '../data/blogPosts';
 import SiteFooter from './SiteFooter';
 import styles from './BlogListing.module.css';
 
-const categories = {
-  'preparing-your-workplace-for-security-coverage': 'Site Security',
-  'the-role-of-discipline-in-site-security': 'Operations',
-  'why-regular-safety-training-matters': 'Training',
-};
-const categoryFor = (post) => categories[post.slug] || 'Security Insights';
+const categoryFor = (post) => post.category || 'Security Insights';
 const readingTime = (post) =>
-  Math.max(1, Math.ceil(post.paragraphs.join(' ').trim().split(/\s+/).length / 200));
+  Math.max(
+    1,
+    Math.ceil(
+      (post.contentHtml || post.paragraphs.join(' '))
+        .replace(/<[^>]*>/g, ' ')
+        .trim()
+        .split(/\s+/).length / 200,
+    ),
+  );
 const articleUrl = (post) => `/blog/${post.slug}`;
 
 function Byline({ post }) {
@@ -24,7 +27,7 @@ function Byline({ post }) {
       </span>
       <div>
         <span className={styles.author}>HI-TECH team</span>
-        <span className={styles.reading}>Draft &middot; {readingTime(post)} min read</span>
+        <span className={styles.reading}>{readingTime(post)} min read</span>
       </div>
     </div>
   );
@@ -46,9 +49,9 @@ export function BlogFeaturedArticle({
       >
         <ResponsiveImage
           src={post.featuredImage || post.image}
-          alt="HI-TECH personnel taking part in practical workplace safety training"
-          width="1280"
-          height="960"
+          alt={post.imageAlt}
+          width={post.imageWidth}
+          height={post.imageHeight}
           loading={loading}
         />
         <span className={styles.featuredBadge}>
@@ -84,9 +87,9 @@ export function BlogArticleCard({ post }) {
       >
         <ResponsiveImage
           src={post.image}
-          alt="HI-TECH Protection Security personnel during training and site briefings"
-          width="1280"
-          height="960"
+          alt={post.imageAlt}
+          width={post.imageWidth}
+          height={post.imageHeight}
           loading="lazy"
           decoding="async"
         />

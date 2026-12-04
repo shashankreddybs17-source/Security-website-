@@ -17,20 +17,17 @@ export default function Blog({ slug }) {
               <Link to="/">Home</Link> / <Link to="/blog">Blog</Link>
             </p>
             <h1>{post.title}</h1>
-            <p>Draft — Demo Content</p>
           </div>
         </section>
         <article className={styles.article}>
           <ResponsiveImage
             src={post.image}
-            alt="Hi-Tech Protection Security personnel and training"
+            alt={post.imageAlt}
+            width={post.imageWidth}
+            height={post.imageHeight}
+            loading="eager"
           />
-          <p className={styles.notice}>
-            Demo article for preview. This content is awaiting client review.
-          </p>
-          {post.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+          <div className={styles.content} dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
           <div className={styles.actions}>
             <Link className="secondary-button site-inline-block" to="/blog">
               All articles
