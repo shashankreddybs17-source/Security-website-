@@ -1,11 +1,59 @@
+Options -MultiViews
 RewriteEngine On
 
-# Send both hostnames to the apex HTTPS URL. Hostinger handles HTTP to HTTPS.
+# 1. WWW -> NON-WWW HTTPS
 RewriteCond %{HTTP_HOST} ^www\.htpsecurity\.in(?::[0-9]+)?$ [NC]
 RewriteRule ^ https://htpsecurity.in%{REQUEST_URI} [R=308,L,NE]
 
-# Serve real files and directories directly, including the contact form endpoint.
+# 2. LEGACY SERVICE QUERY URLS -> CANONICAL SERVICE URLS
+RewriteCond %{QUERY_STRING} (^|&)service=hotel-security(&|$) [NC]
+RewriteRule ^services/?$ /services/hotel-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=bank-security(&|$) [NC]
+RewriteRule ^services/?$ /services/bank-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=corporate-office-security(&|$) [NC]
+RewriteRule ^services/?$ /services/corporate-office-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=industrial-security(&|$) [NC]
+RewriteRule ^services/?$ /services/industrial-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=commercial-security(&|$) [NC]
+RewriteRule ^services/?$ /services/commercial-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=residential-security(&|$) [NC]
+RewriteRule ^services/?$ /services/residential-security [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=gunman-services(&|$) [NC]
+RewriteRule ^services/?$ /services/gunman-services [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=housekeeping-services(&|$) [NC]
+RewriteRule ^services/?$ /services/housekeeping-services [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=bodyguard-services(&|$) [NC]
+RewriteRule ^services/?$ /services/bodyguard-services [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=supervisor-services(&|$) [NC]
+RewriteRule ^services/?$ /services/supervisor-services [R=301,L,NE,QSD]
+
+RewriteCond %{QUERY_STRING} (^|&)service=event-management-services(&|$) [NC]
+RewriteRule ^services/?$ /services/event-management-services [R=301,L,NE,QSD]
+
+# 3. SERVE EXISTING FILES DIRECTLY
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# 4. SERVE PRE-RENDERED SEO HTML FOR CLEAN PAGE URLS
+# Example: /blog/article-name -> /blog/article-name.html
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
+# 5. SERVE REAL DIRECTORIES AFTER CHECKING FOR A MATCHING PAGE
+# This order ensures /blog serves blog.html even though /blog/ stores article files.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 6. REACT + VITE FALLBACK FOR UNKNOWN CLIENT-SIDE ROUTES
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteRule ^ index.html [L]

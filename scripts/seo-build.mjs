@@ -7,13 +7,55 @@ import {
   siteName,
   llmsText,
   localBusinessStructuredData,
+  structuredData,
 } from '../src/data/siteMetadata.js';
+import { blogPosts } from '../src/data/blogPosts.js';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const escape = (value) =>
   value.replace(
     /[&<>"']/g,
     (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char],
   );
+
+const routePath = (url) => new URL(url).pathname;
+
+const staticBlogBody = (post) => `
+<main id="seo-content">
+  <article>
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a></nav>
+    <h1>${escape(post.title)}</h1>
+    <img src="${escape(post.image)}" alt="${escape(post.imageAlt)}" width="${post.imageWidth}" height="${post.imageHeight}" />
+    ${post.contentHtml}
+  </article>
+</main>`;
+
+export function routeHtml(baseHtml, pathname, origin) {
+  const meta = pageMetadata(pathname, '', origin);
+  const post = blogPosts.find((item) => pathname === `/blog/${item.slug}`);
+  const schema = JSON.stringify(structuredData(pathname, '', origin)).replaceAll('<', '\\u003c');
+  const head = `
+    <title>${escape(meta.title)}</title>
+    <meta name="description" content="${escape(meta.description)}">
+    <link rel="canonical" href="${escape(meta.canonical)}">
+    <meta property="og:title" content="${escape(meta.title)}">
+    <meta property="og:description" content="${escape(meta.description)}">
+    <meta property="og:url" content="${escape(meta.canonical)}">
+    <meta property="og:image" content="${escape(meta.image)}">
+    <meta property="og:type" content="${post ? 'article' : 'website'}">
+    <meta property="og:site_name" content="${escape(siteName)}">
+    <script id="structured-data" type="application/ld+json">${schema}</script>`;
+  let html = baseHtml
+    .replace(/\s*<title>[\s\S]*?<\/title>/i, '')
+    .replace(/\s*<meta\s+name=["']description["'][^>]*>/gi, '')
+    .replace(/\s*<link\s+rel=["']canonical["'][^>]*>/gi, '')
+    .replace(/\s*<meta\s+property=["']og:[^"']+["'][^>]*>/gi, '')
+    .replace(/\s*<script\s+id=["']structured-data["'][^>]*>[\s\S]*?<\/script>/gi, '');
+  html = html.replace('</head>', `${head}\n  </head>`);
+  if (post) html = html.replace('<div id="root"></div>', `<div id="root">${staticBlogBody(post)}</div>`);
+  return html;
+}
 
 export function seoBuildPlugin(originValue = defaultSiteOrigin) {
   const origin = siteOrigin(originValue);
@@ -91,6 +133,18 @@ export function seoBuildPlugin(originValue = defaultSiteOrigin) {
     generateBundle() {
       for (const [path, file] of Object.entries(discoveryFiles))
         this.emitFile({ type: 'asset', fileName: path.slice(1), source: file.source });
+    },
+    writeBundle(options) {
+      const outputDirectory = options.dir || 'dist';
+      const baseHtml = readFileSync(join(outputDirectory, 'index.html'), 'utf8');
+      for (const url of sitemapUrls(origin)) {
+        const pathname = routePath(url);
+        if (pathname === '/') continue;
+        // Vercel cleanUrls maps /blog/example to /blog/example.html before the SPA fallback.
+        const outputPath = join(outputDirectory, `${pathname.slice(1)}.html`);
+        mkdirSync(dirname(outputPath), { recursive: true });
+        writeFileSync(outputPath, routeHtml(baseHtml, pathname, origin));
+      }
     },
   };
 }

@@ -82,6 +82,20 @@ assert.match(
 );
 assert.match(readFileSync('dist/sitemap.xml', 'utf8'), /<urlset/);
 assert.match(readFileSync('dist/llms.txt', 'utf8'), /Hi-Tech Protection Security/);
+const apacheRules = readFileSync('dist/.htaccess', 'utf8');
+assert.match(apacheRules, /REQUEST_FILENAME\}\.html -f/);
+assert.match(apacheRules, /RewriteRule \^\(\.\+\?\)\/\?\$ \$1\.html \[L\]/);
+assert.match(apacheRules, /RewriteRule \^ index\.html \[L\]/);
+for (const url of sitemapUrls()) {
+  const pathname = new URL(url).pathname;
+  if (pathname === '/') continue;
+  const routeDocument = readFileSync(join('dist', `${pathname.slice(1)}.html`), 'utf8');
+  assert.match(routeDocument, new RegExp(`rel="canonical" href="${url}"`));
+  if (pathname.startsWith('/blog/')) {
+    assert.match(routeDocument, /<article>/);
+    assert.match(routeDocument, /"@type":"BlogPosting"/);
+  }
+}
 
 if (process.argv[2]) {
   const origin = new URL(process.argv[2]).origin;

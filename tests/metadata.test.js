@@ -9,7 +9,7 @@ import {
 } from '../src/data/siteMetadata.js';
 import { allServices } from '../src/data/services.js';
 import { blogPosts } from '../src/data/blogPosts.js';
-import { seoBuildPlugin } from '../scripts/seo-build.mjs';
+import { routeHtml, seoBuildPlugin } from '../scripts/seo-build.mjs';
 import { readFileSync } from 'node:fs';
 
 test('development discovery endpoints bypass HTML fallback and preserve unrelated routes', () => {
@@ -89,6 +89,16 @@ test('build emits unique sitemap URLs and crawl rules using the configured origi
   assert.ok(xml.includes('/services/gunman-services'));
   assert.match(files.find((file) => file.fileName === 'llms.txt').source, /https:\/\/example.com/);
   assert.match(llmsText(origin), /Business details/);
+  const article = blogPosts[0];
+  const articleSource = routeHtml(
+    '<html><head></head><body><div id="root"></div></body></html>',
+    `/blog/${article.slug}`,
+    origin,
+  );
+  assert.match(articleSource, new RegExp(`<h1>${article.title}</h1>`));
+  assert.ok(articleSource.includes(article.contentHtml));
+  assert.match(articleSource, new RegExp(`rel="canonical" href="${origin}/blog/${article.slug}"`));
+  assert.match(articleSource, /"@type":"BlogPosting"/);
 });
 
 test('structured data describes the business and only the matching page type', () => {
@@ -152,5 +162,6 @@ test('immutable cache policy applies only to hashed JS/CSS, while HTML revalidat
   assert.ok(!pattern.test('/assets/hitech/new-uniform/bodyguards.webp'));
   assert.ok(!pattern.test('/assets/fonts/archivo-latin.woff2'));
   assert.ok(config.headers[0].headers[0].value.includes('must-revalidate'));
+  assert.equal(config.cleanUrls, true);
   assert.deepEqual(config.rewrites, [{ source: '/(.*)', destination: '/index.html' }]);
 });

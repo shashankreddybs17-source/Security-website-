@@ -12,4 +12,13 @@ test('the deployment command builds and validates production instead of serving 
   );
   assert.equal(config.installCommand, 'npm ci');
   assert.equal(config.outputDirectory, 'dist');
+  assert.equal(config.cleanUrls, true);
+  const apacheRules = readFileSync('public/.htaccess', 'utf8');
+  assert.match(apacheRules, /REQUEST_FILENAME\}\.html -f/);
+  assert.match(apacheRules, /RewriteRule \^ index\.html \[L\]/);
+  assert.ok(
+    apacheRules.indexOf('REQUEST_FILENAME}.html -f') <
+      apacheRules.lastIndexOf('REQUEST_FILENAME} -d'),
+    'route HTML must be checked before same-named directories such as /blog and /services',
+  );
 });
