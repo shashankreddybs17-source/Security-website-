@@ -1,5 +1,5 @@
 import BrandLogo from './BrandLogo';
-import { PhoneCall, Mail, MapPin } from 'lucide-react';
+import { PhoneCall, Mail, MapPin, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { googleBusinessProfileUrl } from '../data/siteMetadata';
 import styles from './SiteFooter.module.css';
@@ -13,6 +13,12 @@ const quickLinks = [
   { label: 'FAQ', href: '/faqs' },
 ];
 const email = 'hitechprotectionsecurity@gmail.com';
+const socialLinks = [
+  { label: 'Facebook', href: 'https://www.facebook.com/hitechprotectionsecurity/', Icon: Facebook },
+  { label: 'Instagram', href: 'https://www.instagram.com/hitechprotectionsecurity_', Icon: Instagram },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/hi-tech-protection-security', Icon: Linkedin },
+  { label: 'YouTube', href: 'https://www.youtube.com/@hitechprotectionsecurity', Icon: Youtube },
+];
 
 export default function SiteFooter() {
   return (
@@ -23,6 +29,13 @@ export default function SiteFooter() {
             <BrandLogo loading="lazy" sizes="216px" className={styles.logo} />
           </Link>
           <p>Security You Can Trust. Protection You Can Rely On.</p>
+          <nav className={styles.socialLinks} aria-label="Social media">
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                <Icon size={18} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
         </div>
         <nav className={styles.quickLinks} aria-label="Footer quick links">
           <h2>Quick Links</h2>

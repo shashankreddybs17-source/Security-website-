@@ -12,14 +12,15 @@ import { blogPosts } from '../src/data/blogPosts.js';
 import { routeHtml, seoBuildPlugin } from '../scripts/seo-build.mjs';
 import { readFileSync } from 'node:fs';
 
-test('development discovery endpoints bypass HTML fallback and preserve unrelated routes', () => {
-  let middleware;
+test('development routes include body content and route-specific canonical URLs', async () => {
+  const middlewares = [];
   seoBuildPlugin().configureServer({
     middlewares: {
       use: (handler) => {
-        middleware = handler;
+        middlewares.push(handler);
       },
     },
+    transformIndexHtml: async (_url, html) => html,
   });
   for (const path of ['/robots.txt', '/sitemap.xml?check=1', '/llms.txt']) {
     for (const method of ['GET', 'HEAD']) {
@@ -33,7 +34,13 @@ test('development discovery endpoints bypass HTML fallback and preserve unrelate
           body = value;
         },
       };
-      middleware({ url: path, method }, response, () => assert.fail('must not reach SPA fallback'));
+      for (const middleware of middlewares) {
+        let passed = false;
+        await middleware({ url: path, method }, response, () => {
+          passed = true;
+        });
+        if (!passed) break;
+      }
       assert.equal(response.statusCode, 200);
       assert.ok(!headers['Content-Type'].includes('text/html'));
       if (method === 'HEAD') assert.equal(body, undefined);
@@ -42,11 +49,23 @@ test('development discovery endpoints bypass HTML fallback and preserve unrelate
       else assert.ok(body.includes('Hi-Tech Protection Security'));
     }
   }
-  let passed = false;
-  middleware({ url: '/about-us', method: 'GET' }, {}, () => {
-    passed = true;
-  });
-  assert.ok(passed);
+  for (const path of ['/', '/about-us', '/services/hotel-security', `/blog/${blogPosts[0].slug}`]) {
+    let body;
+    const headers = {};
+    const response = {
+      setHeader: (key, value) => (headers[key] = value),
+      end: (value) => (body = value),
+    };
+    for (const middleware of middlewares) {
+      let passed = false;
+      await middleware({ url: path, method: 'GET' }, response, () => (passed = true));
+      if (!passed) break;
+    }
+    assert.equal(response.statusCode, 200);
+    assert.match(headers['Content-Type'], /text\/html/);
+    assert.match(body, /<main id="seo-content">[\s\S]+<\/main>/);
+    assert.match(body, new RegExp(`<link rel="canonical" href="https://htpsecurity\\.in${path === '/' ? '/' : path}">`));
+  }
 });
 
 test('service metadata and canonicals use canonical service slug URLs', () => {

@@ -75,6 +75,13 @@ assert.ok(
 );
 const html = readFileSync('dist/index.html', 'utf8');
 assert.match(html, /\/assets\/index-[\w-]+\.js/);
+assert.match(html, /<main id="seo-content">[\s\S]+<\/main>/, 'homepage must include static body content');
+assert.match(html, /<h1[ >]/, 'homepage must include a page heading');
+assert.deepEqual(
+  [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((match) => match[1]),
+  [sitemapUrls()[0]],
+  'homepage must have exactly its own canonical URL',
+);
 assert.doesNotMatch(html, /\/@vite\/client|\/src\/main\.jsx/);
 assert.match(
   readFileSync('dist/robots.txt', 'utf8'),
@@ -90,7 +97,13 @@ for (const url of sitemapUrls()) {
   const pathname = new URL(url).pathname;
   if (pathname === '/') continue;
   const routeDocument = readFileSync(join('dist', `${pathname.slice(1)}.html`), 'utf8');
-  assert.match(routeDocument, new RegExp(`rel="canonical" href="${url}"`));
+  assert.deepEqual(
+    [...routeDocument.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((match) => match[1]),
+    [url],
+    `${pathname} must have exactly its own canonical URL`,
+  );
+  assert.match(routeDocument, /<main id="seo-content">[\s\S]+<\/main>/, `${pathname} must include static body content`);
+  assert.match(routeDocument, /<h1[ >]/, `${pathname} must include a page heading`);
   if (pathname.startsWith('/blog/')) {
     assert.match(routeDocument, /<article>/);
     assert.match(routeDocument, /"@type":"BlogPosting"/);

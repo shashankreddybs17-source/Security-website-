@@ -50,6 +50,27 @@
   font-size: 14px;
   line-height: 1.55;
 }
+.socialLinks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.socialLinks a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fdf9f14d;
+  border-radius: 50%;
+  color: inherit;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.socialLinks a:hover {
+  border-color: var(--site-yellow, #f3df04);
+  background: var(--site-yellow, #f3df04);
+  color: var(--site-navy, #070616);
+}
 .quickLinks h2 {
   margin: 0 0 20px;
   color: inherit;
