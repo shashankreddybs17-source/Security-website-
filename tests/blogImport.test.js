@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { blogPosts } from '../src/data/blogPosts.js';
 import { pageMetadata, sitemapUrls } from '../src/data/siteMetadata.js';
 
-test('all nine supplied blogs retain metadata, comparison tables, links and both WebP images', () => {
-  assert.equal(blogPosts.length, 9);
+test('all ten supplied blogs retain metadata, comparison tables, links and both WebP images', () => {
+  assert.equal(blogPosts.length, 10);
   const report = JSON.parse(readFileSync('docs/blog-import-verification.json', 'utf8'));
   for (const post of blogPosts) {
     const verification = report.find((item) => item.slug === post.slug);

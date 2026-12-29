@@ -24,14 +24,18 @@ export default function HomeHomeAboutSection() {
               </div>
               <div className="home-about-image-wrap-2">
                 <ResponsiveImage
-                  src="/assets/hitech/new-uniform/november-2026/women-security-personnel.webp"
-                  sizes="(max-width: 767px) 100vw, 25vw"
+                  src="/assets/hitech/new-uniform/december-2026/security-guards-outdoor-training-briefing.webp"
+                  width={3024}
+                  height={4032}
                   loading="lazy"
                   style={{
+                    aspectRatio: '4 / 3',
+                    objectFit: 'cover',
+                    objectPosition: '50% 85%',
                     transform:
                       'translate3d(0, 100%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)',
                   }}
-                  alt="Hi-Tech Protection Security personnel and training"
+                  alt="Hi-Tech Protection Security guards attending an outdoor training briefing"
                   className="home-about-image-2"
                 />
               </div>

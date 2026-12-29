@@ -27,12 +27,12 @@ const gallery = [
     height: 1086,
   },
   {
-    photo: '06',
+    photo: 'fire-extinguisher-briefing',
     title: 'Clear communication',
-    detail: 'Practical fire safety instruction',
+    detail: 'Security guards watching a fire extinguisher demonstration',
     fillThumbnail: true,
-    width: 1448,
-    height: 1086,
+    width: 1200,
+    height: 1600,
   },
   {
     photo: 'residential-desk',

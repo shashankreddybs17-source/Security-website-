@@ -1,6 +1,8 @@
-// User-supplied November 2026 photos, extracted from the PDF and original uploads.
+// User-supplied photos from the PDF and original uploads.
 // Shared keys keep service cards, detail pages and galleries consistent.
 export const approvedTeamPhotos = {
+  'fire-extinguisher-briefing':
+    '/assets/hitech/new-uniform/december-2026/security-guards-fire-extinguisher-training.webp',
   'residential-desk':
     '/assets/hitech/new-uniform/november-2026/residential-security-desk-updated.webp',
   'indoor-briefing-short-sleeves':
